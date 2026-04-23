@@ -1,0 +1,46 @@
+Pentru a adăuga resurse (cum ar fi poze sau fișiere HTML) într-un proiect C# astfel încât să fie versionate pe GitHub și copiate automat lângă executabil (.exe) la compilare, trebuie să urmezi câțiva pași simpli în Visual Studio.
+
+Iată ghidul complet:
+
+Pasul 1: Adăugarea fișierelor în proiect
+Pentru a păstra proiectul organizat, este o practică bună să pui aceste resurse într-un folder dedicat (de exemplu, Assets sau Resurse).
+
+În fereastra Solution Explorer (de obicei în dreapta), dă click dreapta pe numele proiectului tău.
+
+Selectează Add -> New Folder și numește-l, de exemplu, Resurse.
+
+Dă click dreapta pe noul folder Resurse, selectează Add -> Existing Item... (sau Shift + Alt + A).
+
+Navighează pe disc și selectează pozele și fișierele HTML pe care vrei să le adaugi (asigură-te că schimbi filtrul de jos din fereastra de dialog în All Files (.) dacă nu îți apar fișierele HTML). Apasă Add.
+
+Pasul 2: Configurarea copierii lângă fișierul .exe
+Acesta este pasul critic pentru ca fișierele să ajungă în folderul bin\Debug sau bin\Release (unde se află executabilul tău).
+
+În Solution Explorer, selectează fișierele pe care tocmai le-ai adăugat (poți ține apăsat Ctrl pentru a selecta mai multe deodată).
+
+Deschide fereastra Properties (dacă nu o vezi, apasă F4 sau dă click dreapta pe fișiere și selectează Properties).
+
+În fereastra Properties, caută următoarele două setări și modifică-le astfel:
+
+Build Action: Setează pe Content (asta îi spune compilatorului că fișierul este conținut adițional, nu cod de compilat).
+
+Copy to Output Directory: Setează pe Copy if newer (Copiază dacă este mai nou).
+
+Notă: Poți alege și Copy always, dar Copy if newer este recomandat deoarece nu va suprascrie fișierul la fiecare compilare decât dacă l-ai modificat, economisind astfel timp de procesare.
+
+Pasul 3: Sincronizarea cu GitHub
+Odată ce ai adăugat fișierele în Solution Explorer și se află fizic în folderul proiectului tău (și nu în folderele generate automat precum bin sau obj), Git le va detecta automat.
+
+Deschide tab-ul de Git Changes (sau folosește terminalul).
+
+Vei vedea folderul Resurse și fișierele adăugate la secțiunea Changes.
+
+Adaugă un mesaj de commit (ex: "Added HTML and image resources") și apasă Commit All, apoi dă Push către GitHub.
+
+Cum să le folosești în cod
+Deoarece ai setat fișierele să se copieze păstrând structura directoarelor, la compilare, lângă programul_tau.exe se va crea automat un folder Resurse care va conține fișierele.
+
+Pentru a le accesa în codul C#, vei folosi o cale relativă.
+Exemplu: 
+caleRelativaHTML = @"Resurse\pagina_mea.html";
+calePoze = @"Resurse\poze\poza1.jpg";

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecție Completă: Algoritmul Quick Sort</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 1400px; margin: 0 auto; padding: 20px; background-color: #f4f7f9; }
+        h1, h2, h3 { color: #2c3e50; border-bottom: 2px solid #e67e22; padding-bottom: 10px; }
+        .theory-section { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .important-note { background: #fff3cd; border-left: 5px solid #ffc107; padding: 15px; margin: 15px 0; font-weight: bold; }
+        
+        .menu { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; }
+        .menu-btn { padding: 12px 20px; font-weight: bold; cursor: pointer; border: none; border-radius: 8px; background: #34495e; color: white; transition: 0.3s; }
+        .menu-btn.active { background: #e67e22; box-shadow: 0 4px 10px rgba(230, 126, 34, 0.3); }
+
+        .performance-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .performance-table th, .performance-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        .performance-table th { background-color: #f8f9fa; }
+
+        .container { display: flex; gap: 20px; align-items: flex-start; }
+        .left-panel { flex: 1.2; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); min-width: 500px; }
+        .right-panel { flex: 1; background: #2d3436; color: #dfe6e9; padding: 15px; border-radius: 8px; font-family: 'Courier New', monospace; min-width: 450px; position: sticky; top: 20px; height: 650px; overflow-y: auto; }
+
+        .array-container { display: flex; align-items: flex-end; justify-content: center; height: 200px; gap: 8px; margin: 40px 0; border-bottom: 2px solid #ccc; }
+        .bar { width: 35px; background-color: #bdc3c7; border-radius: 4px 4px 0 0; transition: 0.3s; position: relative; display: flex; justify-content: center; align-items: flex-start; color: #333; font-weight: bold; font-size: 13px; padding-top: 5px; }
+        .bar-label { position: absolute; bottom: -25px; font-size: 11px; color: #7f8c8d; }
+
+        .pivot { background-color: #e67e22 !important; color: white; transform: scale(1.1); z-index: 5; }
+        .comparing { background-color: #f1c40f !important; }
+        .sorted { background-color: #2ecc71 !important; color: white; }
+
+        .code-line { padding: 1px 8px; display: block; white-space: pre; font-size: 12px; border-left: 3px solid transparent; color: #dfe6e9; }
+        .active-line { background: #444; border-left: 4px solid #e67e22; color: #fff; }
+
+        .controls { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        button.ctrl-btn { padding: 10px 18px; cursor: pointer; background: #e67e22; color: white; border: none; border-radius: 4px; font-weight: bold; }
+        button.ctrl-btn:disabled { background: #bdc3c7 !important; }
+
+        .explanation { padding: 15px; background: #fff9f1; border-left: 5px solid #e67e22; border-radius: 4px; min-height: 80px; margin-top: 15px; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="theory-section">
+        <h1>Algoritmul Quick Sort (Sortarea Rapidă)</h1>
+        
+        <h3>1. Principiul de funcționare</h3>
+        <p><strong>Quick Sort</strong> utilizează strategia <strong>Divide et Impera</strong>. Principiul său de bază este că un element dintr-un vector este considerat "sortat" dacă toate elementele din stânga sa sunt mai mici sau egale cu el, iar toate cele din dreapta sa sunt mai mari. Acest element cheie se numește <strong>pivot</strong>.</p>
+        
+        
+
+        <h3>2. Etapele Algoritmului</h3>
+        <ol>
+            <li><strong>Alegerea Pivotului:</strong> Se selectează un element din intervalul curent conform unei strategii (primul, mijlocul etc.).</li>
+            <li><strong>Partiționarea:</strong> Elementele sunt mutate astfel încât pivotul să ajungă pe poziția sa finală, separând valorile mici de cele mari.</li>
+            <li><strong>Recursia (Divide):</strong> Se aplică același proces pentru sub-vectorul stâng (elementele mai mici) și cel drept (elementele mai mari).</li>
+            <li><strong>Stăpânește:</strong> Când intervalele ajung să aibă un singur element, vectorul este complet sortat.</li>
+        </ol>
+
+        <div class="important-note">
+            Spre deosebire de Merge Sort, Quick Sort nu necesită memorie suplimentară pentru combinare (este "in-place"), fiind extrem de rapid în practică.
+        </div>
+    </div>
+
+    <div class="theory-section">
+        <h2>Importanța Alegerii Pivotului</h2>
+        <p>Alegerea pivotului determină dacă algoritmul rămâne rapid ($O(N \log N)$) sau devine lent ($O(N^2)$). Dacă pivotul împarte vectorul în două părți aproximativ egale, performanța este maximă.</p>
+        
+        <h3>Metode de alegere:</h3>
+        <ul>
+            <li><strong>Primul Element:</strong> Cea mai simplă metodă. Riscul apare la vectorii deja sortați, unde generează cele mai multe operații (cazul defavorabil).</li>
+            <li><strong>Elementul din Mijloc:</strong> O strategie mult mai sigură. Evită problema vectorilor sortați crescător sau descrescător, oferind o împărțire echilibrată.</li>
+            <li><strong>Mediana din 3:</strong> Se compară primul, ultimul și elementul din mijloc, alegându-se valoarea intermediară. Este cea mai robustă metodă, reducând drastic șansa unui caz defavorabil.</li>
+        </ul>
+
+        
+
+        <h3>Analiza Performanței</h3>
+        <table class="performance-table">
+            <thead>
+                <tr>
+                    <th>Caz</th>
+                    <th>Complexitate</th>
+                    <th>Când apare?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Favorabil</strong></td>
+                    <td>O(N log N)</td>
+                    <td>Pivotul este mereu mediana intervalului.</td>
+                </tr>
+                <tr>
+                    <td><strong>Mediu</strong></td>
+                    <td>O(N log N)</td>
+                    <td>Majoritatea cazurilor cu date aleatorii.</td>
+                </tr>
+                <tr>
+                    <td><strong>Defavorabil</strong></td>
+                    <td>O(N²)</td>
+                    <td>Pivotul este mereu cel mai mic sau cel mai mare element.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="menu">
+        <button class="menu-btn" id="btn-first" onclick="setPivotMode('first')">Pivot: Primul</button>
+        <button class="menu-btn" id="btn-mid" onclick="setPivotMode('mid')">Pivot: Mijloc</button>
+        <button class="menu-btn" id="btn-median" onclick="setPivotMode('median')">Pivot: Mediana din 3</button>
+    </div>
+
+    <div class="container" id="mainApp" style="display:none;">
+        <div class="left-panel">
+            <div class="array-container" id="arrayViz"></div>
+            <div class="explanation" id="stepExplanation"></div>
+            <div class="controls">
+                <button class="ctrl-btn" id="prevBtn" onclick="prevStep()">Anterior</button>
+                <button class="ctrl-btn" id="nextBtn" onclick="nextStep()">Pasul următor</button>
+                <button class="ctrl-btn" style="background:#34495e" onclick="resetApp()">Resetare Date</button>
+            </div>
+            <div style="text-align: center; margin-top: 10px; font-size: 12px; color: #888;">
+                <span id="stepCounter">Pas: 0 / 0</span>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div id="fullCppCode">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const SIZE = 12;
+        let originalA = [], steps = [], currentStepIdx = -1, pivotMode = '';
+
+        function setPivotMode(mode) {
+            pivotMode = mode;
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + mode).classList.add('active');
+            document.getElementById('mainApp').style.display = 'flex';
+            
+            renderFullCode();
+            resetApp();
+        }
+
+        function renderFullCode() {
+            let prepLogic = "// Pivot: Primul element (standard)";
+            if(pivotMode === 'mid') prepLogic = "    int m = (s + d) / 2;\n    swap(a[s], a[m]); // Mijlocul devine pivotul de start";
+            if(pivotMode === 'median') prepLogic = "    // Calculeaza mediana din a[s], a[mij], a[d]\n    // swap(a[s], a[median_idx]);";
+
+            document.getElementById('fullCppCode').innerHTML = `
+<span class="code-line">#include &lt;iostream&gt;</span>
+<span class="code-line">using namespace std;</span>
+<span class="code-line"></span>
+<span class="code-line">int a[100], n;</span>
+<span class="code-line"></span>
+<span class="code-line" id="line-p1">int pivot(int s, int d) {</span>
+<span class="code-line" id="line-p-prep">    ${prepLogic}</span>
+<span class="code-line" id="line-p2">    int di = 0, aux;</span>
+<span class="code-line" id="line-p3">    while(s < d) {</span>
+<span class="code-line" id="line-p4">        if(a[s] > a[d]) {</span>
+<span class="code-line" id="line-p5">            aux = a[s]; a[s] = a[d]; a[d] = aux;</span>
+<span class="code-line" id="line-p6">            di = 1 - di;</span>
+<span class="code-line">        }</span>
+<span class="code-line" id="line-p7">        s += di; d -= 1 - di;</span>
+<span class="code-line">    }</span>
+<span class="code-line" id="line-p8">    return s;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line" id="line-q1">void qs(int s, int d) {</span>
+<span class="code-line" id="line-q2">    if(s < d) {</span>
+<span class="code-line" id="line-q3">        int k = pivot(s, d);</span>
+<span class="code-line" id="line-q4">        qs(s, k - 1);</span>
+<span class="code-line" id="line-q5">        qs(k + 1, d);</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line">int main() {</span>
+<span class="code-line">    // Generare automata sau citire date</span>
+<span class="code-line">    qs(0, n - 1);</span>
+<span class="code-line">    return 0;</span>
+<span class="code-line">}</span>`;
+        }
+
+        function initData() {
+            originalA = [];
+            for(let i=0; i<SIZE; i++) originalA.push(Math.floor(Math.random() * 80) + 10);
+            steps = [];
+            currentStepIdx = -1;
+        }
+
+        function generateSteps(arr) {
+            function doPartition(s, d) {
+                let msg_prep = "";
+                if(pivotMode === 'mid') {
+                    let m = Math.floor((s+d)/2);
+                    [arr[s], arr[m]] = [arr[m], arr[s]];
+                    msg_prep = `<b>Strategie Mijloc:</b> Interschimbăm elementul central cu cel de la început pentru a-l folosi ca pivot mobil.`;
+                } else if(pivotMode === 'median') {
+                    let m = Math.floor((s+d)/2);
+                    let vals = [{v:arr[s], i:s}, {v:arr[m], i:m}, {v:arr[d], i:d}].sort((x,y)=>x.v-y.v);
+                    let midIdx = vals[1].i;
+                    [arr[s], arr[midIdx]] = [arr[midIdx], arr[s]];
+                    msg_prep = `<b>Strategie Mediană:</b> Am ales valoarea ${vals[1].v} (mediana capetelor și mijlocului) drept pivot.`;
+                }
+
+                steps.push({ type: 'prep', s, d, arr: [...arr], msg: msg_prep || `Începem partiționarea intervalului [${s}, ${d}].`, line: 'p-prep' });
+
+                let left = s, right = d, di = 0;
+                while(left < right) {
+                    steps.push({ type: 'comp', s: left, d: right, di, arr: [...arr], msg: `Comparăm a[${left}] cu a[${right}]. Pivotul se află în punctul ${di === 0 ? 'stânga' : 'dreapta'}.`, line: 'p4' });
+                    if(arr[left] > arr[right]) {
+                        [arr[left], arr[right]] = [arr[right], arr[left]];
+                        di = 1 - di;
+                        steps.push({ type: 'swap', s: left, d: right, di, arr: [...arr], msg: `Interschimbăm deoarece ${arr[left]} (stânga) > ${arr[right]} (dreapta). Pivotul își schimbă locul și direcția.`, line: 'p5' });
+                    }
+                    left += di;
+                    right -= (1 - di);
+                    steps.push({ type: 'move', s: left, d: right, di, arr: [...arr], msg: `Avansează indicele care nu conține pivotul.`, line: 'p7' });
+                }
+                steps.push({ type: 'fixed', k: left, arr: [...arr], msg: `Pivotul s-a oprit la poziția finală ${left}. Toate elementele la stânga sunt mai mici.`, line: 'p8' });
+                return left;
+            }
+
+            function doQS(s, d) {
+                if(s < d) {
+                    steps.push({ type: 'call', s, d, arr: [...arr], msg: `Apel recursiv pentru intervalul [${s}, ${d}].`, line: 'q2' });
+                    let k = doPartition(s, d);
+                    doQS(s, k - 1);
+                    doQS(k + 1, d);
+                }
+            }
+            doQS(0, arr.length - 1);
+        }
+
+        function updateUI() {
+            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prevBtn');
+            document.querySelectorAll('.code-line').forEach(l => l.classList.remove('active-line'));
+
+            if(currentStepIdx === -1) {
+                document.getElementById('stepExplanation').innerHTML = "Apasă <b>Pasul următor</b> pentru a porni animația.";
+                document.getElementById('stepCounter').innerText = `Pas: 0 / ${steps.length}`;
+                renderBars(originalA);
+                prevBtn.disabled = true;
+                nextBtn.disabled = false;
+                return;
+            }
+
+            const step = steps[currentStepIdx];
+            document.getElementById('stepExplanation').innerHTML = step.msg;
+            if(step.line && document.getElementById('line-' + step.line)) {
+                document.getElementById('line-' + step.line).classList.add('active-line');
+            }
+            document.getElementById('stepCounter').innerText = `Pas: ${currentStepIdx + 1} / ${steps.length}`;
+
+            renderBars(step.arr, step);
+            prevBtn.disabled = false;
+            nextBtn.disabled = (currentStepIdx >= steps.length - 1);
+        }
+
+        function renderBars(data, step = null) {
+            const viz = document.getElementById('arrayViz');
+            viz.innerHTML = '';
+            data.forEach((val, idx) => {
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = (val * 2) + 'px';
+                bar.innerText = val;
+                
+                const label = document.createElement('div');
+                label.className = 'bar-label';
+                label.innerText = idx;
+                bar.appendChild(label);
+
+                if(step) {
+                    if(idx === step.s || idx === step.d) bar.classList.add('comparing');
+                    if(step.type === 'comp' || step.type === 'swap' || step.type === 'move') {
+                        if((step.di === 0 && idx === step.s) || (step.di === 1 && idx === step.d)) bar.classList.add('pivot');
+                    }
+                    if(step.type === 'fixed' && idx === step.k) bar.classList.add('sorted');
+                    for(let i=0; i<currentStepIdx; i++) {
+                        if(steps[i].type === 'fixed' && idx === steps[i].k) bar.classList.add('sorted');
+                    }
+                }
+                viz.appendChild(bar);
+            });
+        }
+
+        function nextStep() { if(currentStepIdx < steps.length - 1) { currentStepIdx++; updateUI(); } }
+        function prevStep() { if(currentStepIdx >= 0) { currentStepIdx--; updateUI(); } }
+        function resetApp() { initData(); generateSteps([...originalA]); updateUI(); }
+
+        window.onload = () => setPivotMode('first');
+    </script>
+</body>
+</html>
